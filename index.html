@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>İnteraktiv Stullar — HTML + JS</title>
+  <style>
+    :root{
+      --seat-size:28px;
+      --seat-gap:10px;
+      --seat-radius:6px;
+      --seat-bg:#eeb6c9; /* default pink */
+      --seat-selected:#7ed957; /* selected green */
+      --monitor-bg:#5b4e6f;
+      --tribuna-bg:#2b0f0f;
+      --page-bg:#faf7f7;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      margin:0; padding:30px; background:var(--page-bg);
+      color:#332;
+    }
+
+    .container{max-width:1250px; margin:0 auto;}
+
+    .monitor{
+      height:34px; background:var(--monitor-bg); color:white; display:flex;
+      align-items:center; justify-content:center; border-radius:18px; padding:0 20px;
+      font-size:18px; width:60%; margin:8px auto 30px auto;
+      box-shadow:0 1px 0 rgba(0,0,0,0.06) inset;
+    }
+
+    .tribuna-wrap{ display:flex; align-items:center; gap:14px; margin-left:30px; margin-bottom:14px }
+    .tribuna{ font-weight:600 }
+    .tribuna-bar{ width:60px; height:12px; background:var(--tribuna-bg); border-radius:10px }
+
+    .hall{ display:flex; gap:70px; align-items:flex-start; padding:0 20px; overflow-x: scroll;}
+
+    .block{
+      display:flex; flex-direction:column; gap:8px;
+      align-items:flex-start;
+    }
+
+    .block .labels{ margin-bottom:6px; font-size:13px; color:#6b2b3a }
+
+    .seats{
+      display:grid;
+      grid-auto-rows: var(--seat-size);
+      gap: var(--seat-gap);
+      padding:10px;
+      background:transparent;
+      border-radius:6px;
+    }
+
+    .seat{
+      width:var(--seat-size); height:var(--seat-size);
+      background:var(--seat-bg); border-radius:var(--seat-radius);
+      display:flex; align-items:center; justify-content:center;
+      font-size:8px; color:#4a1628; user-select:none; cursor:pointer;
+      box-shadow:0 2px 0 rgba(0,0,0,0.05) inset;
+      transition:transform .08s ease, box-shadow .08s ease;
+    }
+    .seat:hover{ transform:translateY(-3px) }
+    .seat.selected{ background:var(--seat-selected); color:#06310a }
+
+    .legend{ display:flex; gap:14px; align-items:center; margin:18px 30px }
+    .legend .item{ display:flex; gap:8px; align-items:center; font-size:14px }
+    .legend .swatch{ width:22px; height:22px; border-radius:6px }
+    .seats.left{ grid-template-columns: repeat(8, var(--seat-size)); }
+    .seats.mid{ grid-template-columns: repeat(8, var(--seat-size)); }
+    .seats.right{ grid-template-columns: repeat(8, var(--seat-size)); }
+    /* @media (min-width:1100px){
+      
+    } */
+    /* @media (max-width:1100px){
+      .hall{ flex-direction:column; gap:30px }
+      .monitor{ width:90% }
+    } */
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="monitor">Monitor</div>
+
+    <div class="tribuna-wrap">
+      <div style="width:30px"></div>
+      <div class="tribuna">Tribuna</div>
+      <div class="tribuna-bar"></div>
+    </div>
+
+
+    <div class="hall" id="hall"></div>
+  </div>
+
+  <script>
+    const config = {
+      blocks: [
+        { code: 'A', rows: 20, cols: 8, startIndex: 1 },
+        { code: 'B', rows: 20, cols: 8, startIndex: 9 },
+        { code: 'C', rows: 20, cols: 8, startIndex: 17 }
+      ]
+    }
+
+    const hall = document.getElementById('hall')
+
+    config.blocks.forEach((blockCfg, blockIndex)=>{
+      const block = document.createElement('div')
+      block.className = 'block'
+
+      const seatsEl = document.createElement('div')
+      seatsEl.className = 'seats ' + (blockIndex===0? 'left': blockIndex===1? 'mid': 'right')
+
+      for(let r=1;r<=blockCfg.rows;r++){
+        for(let c=1;c<=blockCfg.cols;c++){
+          const seat = document.createElement('div')
+          seat.className = 'seat'
+          const seatId = `${String.fromCharCode(64 + r)}${blockCfg.startIndex + c - 1}`
+          seat.dataset.seat = seatId
+          seat.textContent = seatId
+
+          seat.addEventListener('click', ()=>{
+            seat.classList.toggle('selected')
+          })
+
+          seatsEl.appendChild(seat)
+        }
+      }
+
+      block.appendChild(seatsEl)
+      hall.appendChild(block)
+    })
+
+    document.querySelector('.container').style.paddingLeft = '28px'
+  </script>
+</body>
+</html>
